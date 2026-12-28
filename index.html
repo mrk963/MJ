@@ -1,0 +1,538 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mr.J 偵探社</title>
+<link rel="stylesheet" href="site.css">
+<header><a class="brand" href="#">Mr.J 偵探社</a><nav aria-label="網站導覽"><a href="#work">作品</a><a href="#about">關於我</a><a href="#contact">聯絡</a></nav><div class="music-control"><button type="button" id="music-toggle" aria-describedby="music-status">播放音樂</button><span id="music-status" role="status">薩提《三首裸體歌舞》</span></div><audio id="site-music" preload="none"></audio></header>
+<main><section class="hero" aria-labelledby="hero-title"><div class="intro"><h1 id="hero-title">Mr.J 偵探社</h1><p>Unity 開發 · 互動設計 · 原創敘事</p><a class="cta" href="#work">查看精選作品</a></div><div class="room" role="group" aria-label="偵探先生的事務所"><button id="clock" aria-label="查看掛鐘">◷</button><div class="room-actions"><button class="cup" id="cup" aria-label="看看咖啡杯">☕</button><button class="talk" id="talk" aria-expanded="false" aria-controls="hint">和偵探先生說話</button></div><aside class="note" id="hint" role="status" hidden>「說不定……這個網站也是個遊戲。」</aside></div></section><div class="archive">
+<section id="work"><h2>精選作品</h2><p class="demo">原型展示。下方使用示範內容與封面。</p><div class="filters" style="justify-content:start;margin-bottom:14px"><button data-filter="全部" aria-pressed="true">全部</button><button data-filter="遊戲" aria-pressed="false">遊戲</button><button data-filter="感測器" aria-pressed="false">感測器</button><button data-filter="VR" aria-pressed="false">VR</button><button data-filter="AR" aria-pressed="false">AR</button><button data-filter="網頁" aria-pressed="false">網頁</button><button data-filter="插畫" aria-pressed="false">插畫</button><button data-filter="小說" aria-pressed="false">小說</button></div><div class="grid" id="projects"></div><p id="project-empty" role="status" hidden>目前尚無插畫作品。</p></section>
+<section id="about"><h2>關於我</h2><p>數位媒體創作者，實作 Unity 遊戲與互動原型，並撰寫原創故事。</p></section>
+<section id="contact"><h2>聯絡</h2><p>合作與作品交流</p><ul class="contact-links"><li>Email <a href="mailto:931120jack@gmail.com">931120jack@gmail.com</a></li><li>Instagram <a href="https://www.instagram.com/13.18.10mr.j/" target="_blank" rel="noopener">@13.18.10mr.j</a></li></ul><details><summary>顯示 Instagram QR Code</summary><img class="wake-qr contact-qr" src="contact/instagram.webp" alt="Instagram @13.18.10mr.j 的 QR Code" width="240" height="240"></details><button id="business">查看電子名片</button></section></div></main>
+<footer>Mr.J 偵探社 <a class="music-credit" href="music/credits.html">音樂來源</a></footer><button id="journal" class="journal" hidden>案件簿</button><dialog id="panel"><button class="close" aria-label="關閉">關閉</button><div id="body"></div></dialog>
+<script>
+const data=[
+ ['《過去殘像》','遊戲','在這款 Unity 2D 橫向平台解謎遊戲中，玩家可以留下重演過去三秒動作的殘像，讓它踩住壓力板，或站在它頭上抵達原本到不了的地方。','「第三秒。仔細看。」','播放三秒示意','① 走路 · ② 跳躍 · ③ ☾ 殘像','☾','⌛','開發中'],
+ ['《Wake Up》','遊戲','玩家扮演一個做惡夢的小孩，在夢裡化為一隻鳥。被追上前，按 E 躲進箱子，抓住空檔繼續逃跑，直到醒來。',null,null,null,null,'<img src="wake-up/hide.webp" alt="">'],
+ ['《泡沫紅茶》','遊戲','扮演泡沫紅茶店的店長，從販售基礎飲品開始。招呼客人、賣飲料，再用賺到的錢採買，慢慢增加店裡能販售的品項。',null,null,null,null,'<img src="bubble-tea/title.webp" alt="">','Android'],
+ ['《空氣裡面說有病毒》','遊戲','玩家操控一陣帶著病毒的風，在虛構的城市中穿梭，試著讓城市陷入癱瘓。風裡的病毒會逐漸減少，靠近垃圾桶或鴿子糞便可以補充遊戲中的病毒濃度。',null,null,null,null,'<img src="virus-wind/street.webp" alt="">',null,'virus-wind'],
+ ['《叢林冒險》','遊戲','一款以克蘇魯恐怖為主題的 3D 彈珠台遊戲。分數越高，SAN 值也越高，畫面上會陸續出現更多異象。SAN 值過高時，玩家會死亡，本局隨即結束。',null,null,null,null,'<img src="jungle/pinball.webp" alt="">',null,'jungle'],
+ ['《BBQ》','感測器','玩家扮演燒肉店店員，用左右感測器替食材翻面，等兩面都熟了再按鈕出餐。每輪食材隨機出現，各有不同的烤熟時間。熟食加分，沒熟或烤焦就扣分，比比看誰能拿到最高分。',null,null,null,null,'<img src="bbq/grill.webp" alt="">',null,'bbq'],
+ ['《貓貓魔法師》','感測器','操控貓貓魔法師一路向前。往下揮動控制器時，加速度感測器會觸發攻擊，按下按鈕則會跳躍。碰到敵人就會立即死亡，本局結束。試試看自己能跑多遠。',null,null,null,null,'<img src="cat-mage/title.webp" alt="">',null,'cat-mage'],
+ ['《逃離小窩》','VR','一款以步行探索為主的 VR 恐怖遊戲。玩家扮演一名大學生，在走廊中尋找出路，試著逃過專題指導老師的追趕，平安畢業。',null,null,null,null,'<img src="escape-vr/teacher.webp" alt="">',null,'escape-vr'],
+ ['《布丁熊的森林派對》','AR','一本可以用手機掃描書頁的 AR 繪本。安裝 Android 應用程式後，將鏡頭對準繪本的對應頁面，就能看到與插畫相應的動畫。',null,null,null,null,'<img src="pudding-bear/2.webp" alt="">',null,'pudding-bear'],
+ ['《全植獵人》','AR','一款用實體卡牌搶答、由 AR 應用程式判定正誤的植物桌遊。翻開題目後，從桌上找出答案卡。先搶到的人依序掃描題目卡的辨識圖與答案卡，答對得 1 分，先得 5 分者獲勝。',null,null,null,null,'<img src="plant-hunter/table.webp" alt="">',null,'plant-hunter'],
+ ['《海特利斯》','網頁','為專題前期製作的展示網站，以角色主視覺開場，並整理團隊介紹、招募與聯絡資訊。此版本已停止更新，保留作為當時的設計紀錄。',null,null,null,null,'<img src="haitelis/home.webp" alt="">','已停止更新','haitelis'],
+ ['《新年賀卡》','插畫','為馬年畫的新年賀卡。畫面中央的長髮女子是一位馬娘，穿著紅金配色的衣裳，身後有天燈升上夜空。',null,null,null,null,'<span class="new-year-art"><img src="new-year-card/art.webp" alt=""></span>',null,'new-year-card'],
+ ['《牢籠》','插畫','困在內心牢籠的我，只有負面的想法陪著。',null,null,null,null,'<img class="cage-cover" src="cage/art.webp" alt="">',null,'cage'],
+ ['《萬聖節賀卡》','插畫','畫面中央抱著南瓜的人物，來自我以前構想的一個群像故事。他談不上是個好人，甚至早就不是活人了。既然萬聖節是死人出來透氣的日子，就讓他也出來透透氣吧。',null,null,null,null,'<img class="cage-cover" src="halloween/art.webp" alt="">',null,'halloween'],
+ ['《嘿!大家看這邊!》','插畫','這張合照裡的人物，出自我早期構想的群像故事。他們來自不同時代，各自有不同的身分與故事，卻在連接不同世界的地方相遇。',null,null,null,null,'<img class="cage-cover" src="look-this-way/art.webp" alt="">',null,'look-this-way'],
+ ['《請告訴我真相》','插畫','一部未完成的推理小說構想。小說停在大綱階段，這張封面畫下了故事中的兩位主角。',null,null,null,null,'<img class="cage-cover" src="tell-me-the-truth/art.webp" alt="">','小說封面','tell-me-the-truth'],
+ ['《妖世遺怨錄》','小說','當生命走到盡頭，那些無法放下的執念，又將去往何處？',null,null,null,null,'<span class="novel-title-art">妖世遺怨錄</span>','第一卷已完成','yousei']
+];
+function projectStatus(project) {
+  return project[8] ? '<span class="project-status">'+project[8]+'</span>' : '';
+}
+const projectList=document.querySelector('#projects'), panel=document.querySelector('#panel'), content=document.querySelector('#body'), hint=document.querySelector('#hint'), journal=document.querySelector('#journal');
+const evidenceKey = 'mrj-work-clues-v1';
+const evidence = new Set();
+try {
+ const saved = JSON.parse(localStorage.getItem(evidenceKey) || '[]');
+ data.forEach((project, i) => { if (saved.includes(project[0])) evidence.add(i); });
+} catch {}
+journal.hidden = evidence.size === 0;
+
+function collectEvidence(i) {
+ evidence.add(i);
+ journal.hidden = false;
+ try {
+  localStorage.setItem(evidenceKey, JSON.stringify([...evidence].map(index => data[index][0])));
+ } catch {}
+}
+
+const workPuzzles = {
+ '《Wake Up》': ['惡夢裡被追趕時，哪裡能暫時藏身？', ['路牌後面', '箱子裡', '樹梢上'], 1],
+ '《泡沫紅茶》': ['店長想增加能賣的品項，該拿營業收入去做什麼？', ['採買', '付給顧客', '換一塊招牌'], 0],
+ '《空氣裡面說有病毒》': ['在遊戲裡，哪一樣街景可以補充風的病毒濃度？', ['斑馬線', '路燈', '垃圾桶'], 2],
+ '《叢林冒險》': ['在這座彈珠台上，得分越高，SAN 值有什麼變化？', ['跟著上升', '慢慢降低', '維持不變'], 0],
+ '《BBQ》': ['用左右感測器翻面後，什麼時候按出餐鈕才能得分？', ['只烤熟一面時', '兩面都熟時', '烤焦以後'], 1],
+ '《貓貓魔法師》': ['遇到敵人時，哪個動作會觸發攻擊？', ['按一下跳躍鈕', '把控制器放著不動', '往下揮動控制器'], 2],
+ '《逃離小窩》': ['走廊裡追著大學生的是誰？', ['專題指導老師', '同組的學生', '圖書館員'], 0],
+ '《布丁熊的森林派對》': ['要讓書頁對應的動畫播放，手機鏡頭應對準哪裡？', ['手機桌面', '繪本對應頁面', '房間天花板'], 1],
+ '《全植獵人》': ['搶到答案卡後，正確的掃描順序是什麼？', ['答案卡再掃題目卡', '兩張卡一起掃', '題目卡辨識圖再掃答案卡'], 2],
+ '《海特利斯》': ['從招募區截圖來看，哪一類人主要負責整理文案與簡報？', ['文書處理助理', '技術型人才', '行銷推廣人才'], 0],
+ '《新年賀卡》': ['打開「畫裡藏了什麼？」看看，偵探先生提到背景裡有幾隻魚？', ['一隻', '兩隻', '三隻'], 1],
+ '《牢籠》': ['整張畫只用一種顏色打破黑白。這個顏色落在何處？', ['眼睛', '背景', '牢籠欄杆'], 2],
+ '《萬聖節賀卡》': ['留意角色手裡，他抱著什麼出來透氣？', ['南瓜', '一盞天燈', '一本書'], 0],
+ '《嘿!大家看這邊!》': ['從世界觀紙條找找看，是什麼把不同世界連在一起？', ['一條河', '無數扇門', '一座鐘樓'], 1],
+ '《請告訴我真相》': ['倒置的那位主角手裡拿著什麼？', ['高禮帽', '手提箱', '一本書'], 2],
+ '《妖世遺怨錄》': ['在作品簡介裡，真尋想進入哪個專門處理怨物的地方？', ['遺怨科', '學生會', '圖書館'], 0]
+};
+
+function addWorkPuzzle(i) {
+ const [question, options, correct] = workPuzzles[data[i][0]];
+ const puzzle = document.createElement('details');
+ puzzle.className = 'work-puzzle';
+ const label = document.createElement('summary');
+ label.textContent = evidence.has(i) ? '夾在檔案裡的紙條（已破譯）' : '夾在檔案裡的紙條';
+ const clue = document.createElement('p');
+ clue.textContent = question;
+ const choices = document.createElement('div');
+ choices.className = 'talk-row';
+ const signal = document.createElement('div');
+ signal.id = 'signal-details';
+ signal.hidden = true;
+ const feedback = document.createElement('p');
+ feedback.setAttribute('role', 'status');
+ if (evidence.has(i)) feedback.textContent = '這件作品的線索已記入案件簿。';
+ options.forEach((option, index) => {
+  const button = document.createElement('button');
+  button.textContent = option;
+  button.onclick = () => {
+   if (index !== correct) {
+    feedback.textContent = '再仔細看一下作品或偵探先生的紙條。';
+    return;
+   }
+   collectEvidence(i);
+   label.textContent = '夾在檔案裡的紙條（已破譯）';
+   feedback.textContent = '線索已記入案件簿（' + evidence.size + '／' + data.length + '）。';
+   showSignal(i);
+  };
+  choices.append(button);
+ });
+ puzzle.append(label, clue, choices, feedback, signal);
+ content.append(puzzle);
+ if (evidence.has(i)) showSignal(i);
+}
+const morseAlphabet = '.-|-...|-.-.|-..|.|..-.|--.|....|..|.---|-.-|.-..|--|-.|---|.--.|--.-|.-.|...|-|..-|...-|.--|-..-|-.--|--..'.split('|');
+const clockPassphrase = 'LOOK AT THE OLD CLOCK';
+const signals = Array.from(clockPassphrase.replaceAll(' ', ''), letter => morseAlphabet[letter.charCodeAt(0) - 65]);
+const remarks=[
+ '我把自己三秒前的動作留在場上。那個殘像可以替我做事，也可以擋我的路。',
+ '最初的構想是讓音樂提醒玩家該躲藏了。事後回看，我想到了改善提示時機和修正程式問題的方法。當時的專案檔未能保留，這些想法也就沒有實作。',
+ '這是我第一次參加 GGJ，也是第一次與業界人士合作。我們延續了 GGJ 與 FGJ 把老師放進遊戲的慣例，這次請老師以普通顧客的身分到店裡坐坐。',
+ '這是我第一次與小牛奶等創作者合作。和他們一起完成這件作品，讓我看見自己還有許多可以學習的地方，也更想繼續精進自己的能力。',
+ '這次和學長學姊合作，從他們身上學到了很多。回頭看，兩天一夜的製作時間很短，若再做一次，我會把油畫式的畫法留給時間更充裕的作品。至於老師，這次在遊戲裡演的是邪神。',
+ '吸取第一次製作的經驗，這次我先從小規模的玩法做起。只要翻面和出餐的過程本身有趣，即使規則簡單，玩家也會想再試一局。',
+ '這是我第一次做遊戲。最初只是想做一款像《不要停！八分音符醬》那樣、以少數幾個操作為核心的作品。後來我沒有控好範圍，想做的內容越加越多，這次經驗也讓我開始重視先把核心玩法做穩。',
+ '當時的製作時間很緊，場景的 UV 沒能完成，我也來不及加入 Shader，少了一些原本想呈現的視覺效果。不過，把專題指導老師做進遊戲裡，是我到現在還很喜歡的一個決定。',
+ '我已經有一段時間沒讀繪本了。這次重新翻開，還是很喜歡它用幾張圖說故事的方式。把動畫接到書頁上，也讓我有機會重新體會翻到下一頁的期待。',
+ '答案卡有四十多張。畫到後面，我一度想不出還能用什麼方式表現不同的植物特徵。這是製作過程中最讓我印象深刻的地方。',
+ '這個網站是在專題前期做的，當時需要一個地方介紹角色，也讓感興趣的人知道團隊在找哪些夥伴。現在已經停止更新，留下來是為了記錄那個階段的做法。',
+ '原本想畫出更誇張的透視，當時的技法還撐不起我想要的效果。這也是我回頭看這張賀卡時，最想再練習的地方。',
+ '那陣子我偏好用單純的黑白作畫。但如果牢籠也用黑白，它就容易淹沒在畫面裡，所以我把紅色留給牢籠，讓視線先落在那些欄杆上。',
+ '為了趕在萬聖節前完成，這張畫得很急，有些顏色沒來得及再調整。不過，能在時限內把賀卡畫完，我還是挺高興的。',
+ '背景是當時隨手畫的。如果有時間重畫，我想換成故事裡的一處場景，讓這張合照也能交代他們在哪裡相遇。',
+ '我後來從這次的構想重新出發，著手寫另一部小說，並完成了《妖世遺怨錄》的第一卷。',
+ '第一卷已經完成，第二卷正在寫。能把一部長篇從構想寫到第一卷完稿，是我很重視的一步。'
+];
+const projectViews = [
+ '我看重的是殘像出現前的那一步。要讓三秒前的自己替你踩住壓力板，得先想好當時要站在哪裡，還要安排自己接下來往哪裡走。',
+ '我留意的是跑到箱子前的那一刻。躲進去可以暫時避開追趕，但還得選擇何時出來。這個短暫的停頓，讓一路逃跑的過程有了節奏。',
+ '我喜歡這個經營循環的直觀。先做一杯紅茶，從一筆筆收入開始累積，等到買得起新東西，玩家就能看見自己的店比剛開張時多了什麼。',
+ '我留意的是濃度下降時，玩家得重新決定往哪裡走。原本只是街景一部分的垃圾桶，在這時會變成你留心尋找的地標。這個設計讓同一條街在一局遊戲裡有了不同的用途。',
+ '我留意的是分數和 SAN 一起上升。平常打彈珠台，分數通常只代表打得好。這裡每次得分都可能讓畫面出現新的異象，也讓玩家開始在意下一球落下時會發生什麼。',
+ '我喜歡翻面和出餐分成兩個動作。左右感測器用來翻面，等到兩面都熟了，才用按鈕確認出餐。食材的熟成時間不同，即使熟悉操作，也得重新判斷這一串該等多久。',
+ '我覺得有意思的是，攻擊要往下揮，跳躍只要按一下。遇到敵人的瞬間，玩家得立刻選擇用哪一種動作。碰到敵人就會結束這一局，因此看清前方和抓準時機同樣重要。',
+ '我喜歡這件作品把專題和畢業的壓力放進一條狹窄的走廊。戴上頭顯後，最讓人在意的是前面那個轉角：再往前走一步，會看到出口，還是看到指導老師？',
+ '我喜歡由讀者決定什麼時候讓畫面動起來。可以先讀完這一頁，看看布丁熊和其他動物在做什麼，再舉起手機看相應的動畫。讀故事的節奏仍掌握在讀者手上。',
+ '我喜歡大家先低頭在桌上找牌，等有人搶到才拿起手機驗證。讓實體卡牌保留搶答的節奏，再把判定正誤交給 AR，是這件作品最有意思的安排。',
+ '我留意的是首頁和招募區的分工。首頁先用角色主視覺讓人認識海特利斯，往下才交代團隊需要哪些夥伴。想認識角色和想了解招募的人，都能找到自己需要的資訊。',
+ '我很喜歡長髮在畫面裡的走向。視線會先跟著髮絲繞過人物，再慢慢看見升空的天燈和背景裡的魚。第一眼先看到馬娘，第二眼才開始留意她身後藏了什麼。',
+ '我會先看紅線，再看籠子裡的兩個身影。一個蜷坐著，另一個站得很近。畫面裡明明有陪伴，卻還是讓人覺得孤單。',
+ '我喜歡他抱著南瓜的樣子，乍看像是出門過節。多看一會兒，才會發現他背後有好幾雙眼睛。前景的節慶感和背景的怪異放在一起，讓那句「出來透透氣」有了另一層意思。',
+ '我喜歡這張畫有種臨時喊大家看鏡頭的感覺。有人湊得很近，有人還提著行李站在後面。光看他們的衣著和站位，就會好奇這幾個人怎麼會出現在同一張合照裡。',
+ '兩位主角一正一倒，分別用冷藍和暖橘描繪。視線順著其中一人看過去，就會碰到另一人的臉。我喜歡這個構圖讓人自然想換個方向，再看一次同一張圖。',
+ '我最想請讀者留意的是，故事把現代的事件和江戶時代的往事放在一起。當一段怨念跨過這麼久，眼前看見的異常，往往只是它留到現在的一部分。'
+];
+const foyer=[
+ '「晚安。你看到的作品都是我做過或正在做的東西。想問哪一件，直接翻開看。」',
+ '「我習慣把做過的東西留下來。成品和草稿各有用處，尤其是我想不起來自己當初怎麼做的時候。」',
+ '「我其實有替客人準備咖啡。只是杯子還沒洗。」',
+ '「我的夢想是出一本實體書。」',
+ '「雖然古典樂不錯但還是比較喜歡搖滾樂。」',
+ '「其實我不太能喝咖啡。」',
+ '「動畫和漫畫也是我的興趣。」',
+ '「最喜歡的遊戲是Undertale。」'
+];
+let talkIndex=0,signalTimer,lastProject=null,cupTaps=0,activeProject=null,pendingRecap=false;
+const talkButton=document.querySelector('#talk');
+const cupButton=document.querySelector('#cup');
+function putDownPaper(){
+ hint.hidden=true;talkButton.setAttribute('aria-expanded','false');cupButton.hidden=false;
+}
+function paper(line,choices=[],focus=false){
+ hint.replaceChildren();
+ const name=document.createElement('small');name.textContent='偵探先生';
+ const message=document.createElement('p');message.textContent='「'+line+'」';
+ const options=document.createElement('div');options.className='choices';
+ for(const [label,action] of [...choices,['收起紙條',()=>{putDownPaper();talkButton.focus()}]]){
+  const button=document.createElement('button');button.textContent=label;button.onclick=action;options.append(button);
+ }
+ hint.append(name,message,options);hint.hidden=false;talkButton.setAttribute('aria-expanded','true');cupButton.hidden=true;
+ if(focus){hint.tabIndex=-1;hint.focus()}
+}
+let nextRecommendation = 0;
+function discussProject(i) {
+ paper(data[i][0] + '。' + projectViews[i],
+  [['打開作品',()=>project(i)],['聊另一件作品',chooseProject]],true);
+}
+function chooseProject() {
+ paper('您想聊哪一件作品？',[
+  ...data.map((p,i)=>[p[0],()=>discussProject(i)]),
+  ['返回對話',greet]
+ ],true);
+}
+function greet(){
+ const choices=[
+  ['聊聊作品',chooseProject],
+  ['推薦一件作品',()=>discussProject(nextRecommendation++ % data.length)],
+  ['聊聊你自己',()=>paper(foyer[++talkIndex%foyer.length].replace(/^「|」$/g,''),[['問另一件事',greet]],true)]
+ ];
+ if(lastProject!==null)choices.unshift(['聊剛看的作品',()=>discussProject(lastProject)]);
+ if(evidence.size)choices.unshift(['談談證物',()=>paper('先把短閃和長閃抄下來。我把對照表留在電子名片背面。',[['翻案件簿',()=>journal.click()]],true)]);
+ const line=lastProject===null?'晚安。這裡收著我做過的作品。有哪一件想多聊幾句？':'剛才你翻了'+data[lastProject][0]+'。您想聊聊這件，還是看看其他作品？';
+ paper(line,choices,true);
+}
+talkButton.onclick=greet;
+cupButton.onclick=()=>{
+ const lines=['可以問配方。試喝免談。','黑咖啡。放太久的話，就變成冷咖啡。','我本來想泡茶。杯子已經拿出來了，所以還是喝咖啡。',
+  '偶爾喝喝還可以。',
+  '看來今天不用睡了。',
+  '讓我們為這漫長的一晚乾杯。',
+  '這裡不會天亮呢。',
+  '今晚最少有您陪我。',
+  '今天真是個不錯的晚上，不是嗎?'
+ ];
+ paper(lines[cupTaps++%lines.length],[['再聊一下',greet]],true);
+};
+function showSignal(i){
+ const target=content.querySelector('#signal-details');
+ if(!target)return;
+ target.hidden=false;
+ target.innerHTML='<p>案件簿第 '+(i+1)+' 號線索</p><p class="signal"><i aria-hidden="true"></i><strong>'+signals[i]+'</strong></p><button id="play-signal">重播燈號</button>';
+ const lamp=target.querySelector('i');
+ function play(){
+  clearTimeout(signalTimer);
+  const queue=[];
+  for(const char of signals[i].replaceAll(' ','')){
+   if(char==='/'){queue.push([false,480]);continue}
+   queue.push([true,char==='.'?160:480],[false,160]);
+  }
+  function step(){
+   const next=queue.shift();
+   if(!next||!panel.open||!lamp.isConnected){lamp.classList.remove('on');return}
+   lamp.classList.toggle('on',next[0]);
+   signalTimer=setTimeout(step,next[1]);
+  }
+  step();
+ }
+ target.querySelector('button').onclick=play;
+}
+
+let solved=false,elapsed=0,hintShown=false;
+function open(html){content.innerHTML=html;if(!panel.open)panel.showModal()}
+function render(filter='全部'){projectList.innerHTML='';data.forEach((p,i)=>{if(filter!=='全部'&&p[1]!==filter)return;const b=document.createElement('button');b.className='card';b.dataset.project=i;b.innerHTML='<div class="cover" aria-hidden="true">'+p[7]+'</div><div><small>'+p[1]+'</small>'+projectStatus(p)+'<strong>'+p[0]+'</strong>'+p[2]+'</div>';b.onclick=()=>project(i);projectList.append(b)});document.querySelector('#project-empty').hidden=projectList.childElementCount>0}
+function openPortfolioProject(i) {
+  const wakeUp = data[i][0] === '《Wake Up》';
+  const virusWind = data[i][9] === 'virus-wind';
+  const jungle = data[i][9] === 'jungle';
+  const bbq = data[i][9] === 'bbq';
+  const catMage = data[i][9] === 'cat-mage';
+  const escapeVR = data[i][9] === 'escape-vr';
+  const pictureBook = data[i][9] === 'pudding-bear';
+  const plantHunter = data[i][9] === 'plant-hunter';
+  const haitelis = data[i][9] === 'haitelis';
+  const newYearCard = data[i][9] === 'new-year-card';
+  const cage = data[i][9] === 'cage';
+  const halloween = data[i][9] === 'halloween';
+  const ensemble = data[i][9] === 'look-this-way';
+  const truthCover = data[i][9] === 'tell-me-the-truth';
+  const yousei = data[i][9] === 'yousei';
+  const media = yousei ? `
+    <p><strong>第一卷約 21 萬字｜長篇原創奇幻小說｜第一卷已完成</strong></p>
+    <div class="novel-sections">
+      <details open>
+        <summary>作品簡介</summary>
+        <p>在人類所不知道的世界裡，妖怪有著自己的社會、秩序與生活。</p>
+        <p>小鳥遊真尋是妖怪學校裡一名特殊的學生。與周遭的妖怪不同，身為人類的他，始終對亡魂、執念，以及那些無法獲得解答的事情抱持著強烈的好奇。</p>
+        <p>他渴望進入專門處理怨物的「遺怨科」，尋找某個始終縈繞心頭的答案。</p>
+        <p>在看似平凡的校園生活中，他逐漸與不同性格的同伴建立聯繫，也開始接觸隱藏在日常背後的異常事件。</p>
+        <p>每一份執念，都有它不願消失的理由。</p>
+        <p>而那些被留下的故事，究竟是悲劇，還是另一種形式的救贖？</p>
+      </details>
+      <details>
+        <summary>世界觀</summary>
+        <dl>
+          <dt>題材</dt><dd>現代奇幻、妖怪、懸疑、校園、群像劇</dd>
+          <dt>舞台</dt><dd>人類世界與妖怪世界</dd>
+          <dt>遺怨科</dt><dd>專門處理怨物，是真尋希望進入的地方。</dd>
+          <dt>敘事特色</dt><dd>以角色互動、超自然事件及情感執念為核心。</dd>
+        </dl>
+      </details>
+      <details>
+        <summary>主要角色</summary>
+        <h3>小鳥遊真尋</h3>
+        <p>就讀妖怪學校的人類學生。對亡魂與執念抱持強烈好奇，希望進入遺怨科，尋找一直縈繞心頭的答案。</p>
+      </details>
+      <details>
+        <summary>創作歷程</summary>
+        <p><strong>第一卷已完成，第二卷創作中。</strong></p>
+        <p>第一卷的直式閱讀版共 459 頁。V3.1 PDF 擷取約 19.1 萬個非空白字元，先前投稿稿件紀錄約 21 萬字。兩者採用不同的計算方式。</p>
+        <h3>創作核心</h3>
+        <p>「執念」是這部作品的重要主題。</p>
+        <p>無論是未能傳達的話語、無法實現的願望，還是即使死亡也不願放下的感情，都可能成為故事的起點。</p>
+        <p>《妖世遺怨錄》希望透過妖怪與亡魂的視角，描繪生命、死亡、記憶，以及人與人之間難以割捨的聯繫。</p>
+      </details>
+    </div>` : truthCover ? `
+    <div class="wake-gallery">
+      <figure><img src="tell-me-the-truth/art.webp" alt="推理小說構想封面，兩位主角一正一倒，分別以冷藍與暖橘描繪"></figure>
+    </div>` : ensemble ? `
+    <div class="wake-gallery">
+      <figure><img src="look-this-way/art.webp" alt="五名衣著各異的角色在草地上合照，有人湊近鏡頭，有人提著行李站在後方"></figure>
+    </div>` : halloween ? `
+    <div class="wake-gallery">
+      <figure><img src="halloween/art.webp" alt="抱著南瓜的銀髮角色站在布滿眼睛的陰影前"></figure>
+    </div>` : cage ? `
+    <div class="wake-gallery">
+      <figure><img src="cage/art.webp" alt="黑白人物和黑色身影同處一座紅線勾勒的牢籠"></figure>
+    </div>` : newYearCard ? `
+    <div class="wake-gallery">
+      <figure class="new-year-art"><img src="new-year-card/art.webp" alt="馬年賀卡，長髮馬娘站在紅金相間的樓閣前，背景有升空的天燈與魚"></figure>
+    </div>` : haitelis ? `
+    <div class="talk-row"><a class="cta" href="https://mrk963.github.io/HTML/" target="_blank" rel="noopener">查看原網站</a></div>
+    <details><summary>顯示原網站 QR Code</summary><img class="wake-qr" src="haitelis/qr.webp" alt="海特利斯原網站的 QR Code" width="160" height="160"></details>
+    <div class="wake-gallery">
+      <figure><img src="haitelis/home.webp" alt="海特利斯網站首頁與角色主視覺" width="1772" height="938"><figcaption>首頁角色主視覺</figcaption></figure>
+      <figure><img src="haitelis/recruit.webp" alt="網站整理的三類招募職務" width="1772" height="925"><figcaption>前期網站的團隊招募區</figcaption></figure>
+    </div>` : plantHunter ? `
+    <h3>玩法</h3>
+    <ol>
+      <li>將題目卡背面朝上疊放，答案卡則正面朝上，散放在桌面。</li>
+      <li>抽一張題目卡，所有玩家一起尋找答案。先搶到答案卡的人，用應用程式先掃描題目卡的辨識圖，再掃描選到的答案卡。</li>
+      <li>答對得 1 分，答錯不加分。先拿到 5 分的人獲勝。</li>
+    </ol>
+    <div class="talk-row">
+      <a class="cta" href="https://youtu.be/17Ek3I4FErQ" target="_blank" rel="noopener">觀看 YouTube 展示</a>
+      <button id="download-plant-hunter-apk">下載 Android APK（約 55 MB）</button>
+    </div>
+    <p id="plant-hunter-download-status" role="status" hidden></p>
+    <details><summary>顯示 YouTube QR Code</summary><img class="wake-qr" src="plant-hunter/qr.webp" alt="全植獵人的 YouTube 展示 QR Code" width="160" height="160"></details>
+    <div class="wake-gallery">
+      <figure><img src="plant-hunter/question.webp" alt="四個藍紫色幾何圖案" width="1476" height="1772"><figcaption>圖 1・題目卡辨識圖</figcaption></figure>
+      <figure><img src="plant-hunter/answer-leaves.webp" alt="互生、叢生、輪生與對生的綠色答案卡" width="1467" height="1772"><figcaption>圖 2・答案卡，葉序與生長型態</figcaption></figure>
+      <figure><img src="plant-hunter/scan.webp" alt="平板鏡頭對準一張帶有藍色圖案的卡片" width="1772" height="885"><figcaption>圖 3・現場 AR 掃描展示</figcaption></figure>
+      <figure><img src="plant-hunter/table.webp" alt="玩家指向散放著實體卡牌的桌面" width="1772" height="882"><figcaption>圖 4・實體卡牌搶答展示</figcaption></figure>
+      <figure><img src="plant-hunter/answer-stems.webp" alt="草本莖、木本莖、地下莖與鋸齒緣的答案卡" width="1441" height="1772"><figcaption>圖 5・答案卡，莖與葉緣</figcaption></figure>
+    </div>` : pictureBook ? `
+    <div class="talk-row">
+      <a class="cta" href="https://youtu.be/XNM7YOapEsY" target="_blank" rel="noopener">觀看 YouTube 展示</a>
+      <button id="download-picture-book-apk">下載 Android APK（約 72 MB）</button>
+    </div>
+    <p id="picture-book-download-status" role="status" hidden></p>
+    <details><summary>顯示 YouTube QR Code</summary><img class="wake-qr" src="pudding-bear/qr.webp" alt="布丁熊的森林派對的 YouTube 展示 QR Code" width="160" height="160"></details>
+    <div class="wake-gallery">
+      <figure><img src="pudding-bear/1.webp" alt="布丁熊坐在樹下，手裡拿著蜂蜜" width="1772" height="1293"><figcaption>布丁熊與森林裡的朋友</figcaption></figure>
+      <figure><img src="pudding-bear/2.webp" alt="布丁熊躺在草地上，身旁圍著松鼠、小鳥和昆蟲" width="2048" height="1522"><figcaption>草地上的森林派對</figcaption></figure>
+      <figure><img src="pudding-bear/3.webp" alt="分格畫面中的蝴蝶與站在樹枝上唱歌的小鳥" width="2048" height="1376"><figcaption>蝴蝶與小鳥的分格畫面</figcaption></figure>
+      <figure><img src="pudding-bear/4.webp" alt="布丁熊在樹下流淚，一隻蜜蜂飛在牠頭上" width="2048" height="1149"><figcaption>布丁熊與蜜蜂</figcaption></figure>
+      <figure><img src="pudding-bear/5.webp" alt="草地上的蜜蜂與搬橡實的螞蟻" width="2048" height="1522"><figcaption>森林裡的昆蟲</figcaption></figure>
+    </div>` : escapeVR ? `
+    <div class="talk-row">
+      <a class="cta" href="https://youtu.be/3Eq-FqXJ1qc" target="_blank" rel="noopener">觀看 YouTube 展示</a>
+      <button id="download-escape-apk">下載 VR APK（約 52 MB）</button>
+    </div>
+    <p id="escape-download-status" role="status" hidden></p>
+    <details><summary>顯示 YouTube QR Code</summary><img class="wake-qr" src="escape-vr/qr.webp" alt="逃離小窩的 YouTube 展示 QR Code" width="160" height="160"></details>
+    <div class="wake-gallery">
+      <figure><img src="escape-vr/hall.webp" alt="從 VR 第一人稱視角看見狹窄走廊" width="1772" height="1162"><figcaption>第一人稱走廊場景</figcaption></figure>
+      <figure><img src="escape-vr/teacher.webp" alt="指導老師出現在走廊前方" width="1772" height="1013"><figcaption>在走廊遇見指導老師</figcaption></figure>
+    </div>` : catMage ? `
+    <div class="talk-row"><a class="cta" href="https://youtu.be/ovlP9M-UZHY" target="_blank" rel="noopener">觀看 YouTube 展示</a></div>
+    <details><summary>顯示 YouTube QR Code</summary><img class="wake-qr" src="cat-mage/qr.webp" alt="貓貓魔法師的 YouTube 展示 QR Code" width="160" height="160"></details>
+    <div class="wake-gallery">
+      <figure><img src="cat-mage/title.webp" alt="深藍色的貓貓魔法師標題畫面" width="1772" height="973"><figcaption>遊戲標題畫面</figcaption></figure>
+      <figure><img src="cat-mage/enemy.webp" alt="黑貓魔法師迎面遇到黑色敵人" width="1772" height="993"><figcaption>跑酷途中遇到敵人</figcaption></figure>
+      <figure><img src="cat-mage/jump.webp" alt="黑貓魔法師跳起，前方平台上有敵人" width="1772" height="999"><figcaption>跳躍與平台場景</figcaption></figure>
+    </div>` : bbq ? `
+    <div class="talk-row"><a class="cta" href="https://youtu.be/KkGU7papw_A" target="_blank" rel="noopener">觀看 YouTube 展示</a></div>
+    <details><summary>顯示 YouTube QR Code</summary><img class="wake-qr" src="bbq/qr.webp" alt="BBQ 的 YouTube 展示 QR Code" width="160" height="160"></details>
+    <div class="wake-gallery">
+      <figure><img src="bbq/grill.webp" alt="烤網上擺著不同種類和熟度的食材"><figcaption>烤網上的不同食材與熟度</figcaption></figure>
+      <figure><img src="bbq/demo.webp" alt="現場展示的螢幕上顯示烤網和一串食材"><figcaption>感測器遊戲的現場展示</figcaption></figure>
+    </div>` : jungle ? `
+    <div class="talk-row"><a class="cta" href="https://31xma.itch.io/jungle-quest" target="_blank" rel="noopener">前往 itch.io</a></div>
+    <details><summary>顯示 itch.io QR Code</summary><img class="wake-qr" src="jungle/qr.webp" alt="叢林冒險的 itch.io QR Code" width="160" height="160"></details>
+    <div class="wake-gallery">
+      <figure><img src="jungle/pinball.webp" alt="叢林彈珠台，右側顯示分數與 SAN 值" width="508" height="285"><figcaption>彈珠台實機畫面與 SAN 顯示</figcaption></figure>
+      <figure><img src="jungle/forest.webp" alt="藤蔓垂落在樹木之間的叢林畫面" width="514" height="288"><figcaption>叢林場景畫面</figcaption></figure>
+    </div>` : virusWind ? `
+    <div class="talk-row"><a class="cta" href="https://littlemilk.itch.io/poisonintheair" target="_blank" rel="noopener">前往 itch.io</a></div>
+    <details><summary>顯示 itch.io QR Code</summary><img class="wake-qr" src="virus-wind/qr.webp" alt="空氣裡面說有病毒的 itch.io QR Code" width="160" height="160"></details>
+    <div class="wake-gallery">
+      <figure><img src="virus-wind/street.webp" alt="綠色風團穿過有行人的城市街道" width="2047" height="1148"><figcaption>操控風穿梭在城市街道</figcaption></figure>
+      <figure><img src="virus-wind/results.webp" alt="瘴氣消散後的分數、評級與統計" width="2048" height="1365"><figcaption>一局結束後的評分與統計</figcaption></figure>
+    </div>` : wakeUp ? `
+    <div class="talk-row"><a class="cta" href="https://mrk9396.itch.io/wake-up" target="_blank" rel="noopener">前往 itch.io</a></div>
+    <details><summary>顯示 itch.io QR Code</summary><img class="wake-qr" src="wake-up/qr.webp" alt="Wake Up itch.io QR Code" width="160" height="160"></details>
+    <div class="wake-gallery">
+      <figure><img src="wake-up/hide.webp" alt="鳥形主角站在木箱前，身後的怪物正逼近" width="1772" height="1095"><figcaption>靠近箱子時按 E 躲藏</figcaption></figure>
+      <figure><img src="wake-up/move.webp" alt="鳥形主角站在森林的路牌前" width="1772" height="1102"><figcaption>夢境森林中的移動教學</figcaption></figure>
+    </div>` : `
+    <div class="talk-row">
+      <a class="cta" href="https://youtu.be/fMSCusZc4uQ" target="_blank" rel="noopener">觀看 YouTube 展示</a>
+      <button id="download-tea-apk">下載 Android APK（約 63 MB）</button>
+    </div>
+    <p id="tea-download-status" role="status" hidden></p>
+    <div class="wake-gallery">
+      <figure><img src="bubble-tea/title.webp" alt="泡沫紅茶店的遊戲主畫面" width="2048" height="944"><figcaption>遊戲主畫面</figcaption></figure>
+      <figure><img src="bubble-tea/opening.webp" alt="開店初期的櫃檯，資金為零" width="2048" height="932"><figcaption>從基礎飲品開始營業</figcaption></figure>
+      <figure><img src="bubble-tea/customers.webp" alt="多位顧客在櫃檯前排隊，畫面右下方顯示店內資金" width="2048" height="941"><figcaption>接待來店顧客，賺取資金</figcaption></figure>
+    </div>`;
+  open(`<h2>${data[i][0]}</h2>${projectStatus(data[i])}<p>${data[i][2]}</p>
+    <div class="talk-row">
+      <button data-project-note="role">${yousei ? '這是什麼樣的故事？' : truthCover ? '為什麼停在大綱階段？' : ensemble ? '他們的故事是什麼？' : halloween ? '為什麼調亮畫面？' : cage ? '為什麼畫這樣的眼睛？' : newYearCard ? '畫裡藏了什麼？' : '這件你負責什麼？'}</button>
+      <button data-project-note="process">${yousei ? '目前寫到哪裡？' : truthCover ? '後來寫了什麼？' : ensemble ? '背景當時是怎麼畫的？' : halloween ? '這張賀卡是怎麼完成的？' : cage ? '為什麼用紅色？' : '聊聊製作過程'}</button>
+    </div>
+    <p class="paper" id="portfolio-reply" role="status" hidden></p>${media}`);
+  const reply = content.querySelector('#portfolio-reply');
+  content.querySelectorAll('[data-project-note]').forEach(button => {
+    button.onclick = () => {
+      const role = yousei ? '我很喜歡寫關於死亡的劇情，因為死亡有時令人深思。' : truthCover ? '大綱寫到一半，我才發現自己對現實中的案件調查流程很陌生。案情該怎麼一步步查下去，當時還寫不踏實，所以我把這個故事擱下了。' : ensemble ? '故事裡有一個地方，無數扇門通往不同世界。一名偵探、一名殺手、一位女高中生和一個怨靈，都從不同時代來到這裡。我想寫的是他們相遇以後，彼此的日常會變成什麼樣子。' : halloween ? '最初我把整體色調壓得很暗，想讓畫面更沉重。後來發現連角色和背景的細節都看不清楚，才把畫面調亮。' : cage ? '那時我喜歡把人物的眼睛畫得很大，總覺得能從眼睛看到一個人的內心深處。可當那雙眼睛看起來毫無神采，又會透出一點詭異。' : newYearCard ? '中間這位小姐是有臉的，只是剛好被長髮遮住了。再往她身後看，背景裡其實有兩隻魚。' : haitelis ? '除了照片與大型主視覺圖片，其餘網頁內容與製作由我負責。' : plantHunter ? '我負責 Unity 整合、程式開發，以及題目卡辨識圖的設計。' : pictureBook ? '我負責 Unity 整合與動畫生成。' : escapeVR ? '我負責這件作品的程式開發與場景編排。' : (bbq || catMage) ? '我負責這件作品的程式開發。' : jungle ? '我負責背景以外的美術。' : virusWind ? '我負責人物美術，也製作了主角動畫。' : wakeUp ? '這件作品由我負責程式開發與主角動畫。' : '我負責這件作品中人物以外的美術。';
+      const line = button.dataset.projectNote === 'role' ? role : remarks[i];
+      reply.textContent = '「' + line + '」';
+      reply.hidden = false;
+    };
+  });
+  if (plantHunter) {
+    const button = content.querySelector('#download-plant-hunter-apk');
+    const status = content.querySelector('#plant-hunter-download-status');
+    button.onclick = () => downloadApk(button, status, 'plant-hunter', '全植獵人.apk', 3, 57981296);
+  } else if (pictureBook) {
+    const button = content.querySelector('#download-picture-book-apk');
+    const status = content.querySelector('#picture-book-download-status');
+    button.onclick = () => downloadApk(button, status, 'pudding-bear', 'ARpicturebook_4.apk', 4, 75375232);
+  } else if (escapeVR) {
+    const button = content.querySelector('#download-escape-apk');
+    const status = content.querySelector('#escape-download-status');
+    button.onclick = () => downloadApk(button, status, 'escape-vr', 'VRfore.apk', 3, 53940912);
+  } else if (!wakeUp && !virusWind && !jungle && !bbq && !catMage && !haitelis && !newYearCard && !cage && !halloween && !ensemble && !truthCover && !yousei) {
+    const button = content.querySelector('#download-tea-apk');
+    const status = content.querySelector('#tea-download-status');
+    button.onclick = () => downloadApk(button, status, 'bubble-tea', 'bubble tea shop.apk', 4, 65276829);
+  }
+}
+async function downloadApk(button, status, folder, filename, partCount, expectedSize) {
+  button.disabled = true;
+  status.hidden = false;
+  try {
+    // Each part fits within the static hosting limit. Preserve byte order.
+    const parts = [];
+    for (let i = 0; i < partCount; i++) {
+      status.textContent = '正在準備 APK（' + (i + 1) + '／' + partCount + '）…';
+      const response = await fetch(folder + '/apk-' + i);
+      if (!response.ok) throw new Error('APK download failed');
+      parts.push(await response.blob());
+    }
+    const apk = new Blob(parts, { type: 'application/vnd.android.package-archive' });
+    if (apk.size !== expectedSize) throw new Error('Incomplete APK');
+    const url = URL.createObjectURL(apk);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
+    status.textContent = 'APK 已交給瀏覽器下載。';
+  } catch {
+    status.textContent = 'APK 下載失敗，請再試一次。';
+  } finally {
+    button.disabled = false;
+  }
+}
+function project(i){lastProject=i;activeProject=i;const p=data[i];if(!p[6]){openPortfolioProject(i);addWorkPuzzle(i);return}open('<h2>'+p[0]+'</h2>'+projectStatus(p)+'<p>'+p[2]+'</p><p class="paper">'+p[3]+'</p><div class="talk-row"><button id="ask-work">你為什麼做這件作品？</button><button id="ask-role">這件你負責什麼？</button><button id="ask-soft">給我一點暗示</button><button id="ask-hint">直接告訴我去哪裡找</button></div><p id="reply" class="paper" role="status" hidden></p><button id="compare">'+p[4]+'</button><div id="comparison" hidden><p>'+p[5]+'</p><div id="marks"></div><p id="result" role="status"></p></div><div id="signal-details" hidden></div>');
+const reply=content.querySelector('#reply');
+function speak(line){reply.textContent='「'+line+'」';reply.hidden=false}
+content.querySelector('#ask-work').onclick=()=>speak(remarks[i]);
+content.querySelector('#ask-role').onclick=()=>speak('我在 Unity 裡製作角色與殘像的互動，讓玩家可以用三秒前的行動解謎。');
+content.querySelector('#ask-soft').onclick=()=>speak('時間比畫面上的其他細節重要。');
+content.querySelector('#ask-hint').onclick=()=>speak('先看第三格。那一格留下的東西，就是我要你找的。');
+if(evidence.has(i))showSignal(i);
+content.querySelector('#compare').onclick=()=>{const region=content.querySelector('#comparison');region.hidden=false;const marks=region.querySelector('#marks');if(marks.childElementCount)return;for(const mark of ['◇','☾','✦']){const b=document.createElement('button');b.className='seal';b.textContent=mark;b.onclick=()=>{const result=region.querySelector('#result');if(mark!==p[6]){result.textContent='「再看看那張紙。」';return}const first=evidence.size===0;collectEvidence(i);putDownPaper();result.textContent=first?'「您注意到了。現在，可以翻閱案件簿。」':'已記入案件簿。';showSignal(i)};marks.append(b)}}}
+document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.setAttribute('aria-pressed',x===b));render(b.dataset.filter)});
+document.querySelector('#business').onclick=()=>{open('<h2>Mr.J｜電子名片</h2><ul class="contact-links"><li>Email <a href="mailto:931120jack@gmail.com">931120jack@gmail.com</a></li><li>Instagram <a href="https://www.instagram.com/13.18.10mr.j/" target="_blank" rel="noopener">@13.18.10mr.j</a></li></ul><details><summary>顯示 Instagram QR Code</summary><img class="wake-qr contact-qr" src="contact/instagram.webp" alt="Instagram @13.18.10mr.j 的 QR Code" width="240" height="240"></details><button id="flip">翻面</button><p id="back" class="paper" hidden>「短點、長劃。每段燈號代表一個字母。找齊之後，照案件簿的編號排列。」</p><div id="morse-table" class="code-table" hidden></div>');content.querySelector('#flip').onclick=()=>{content.querySelector('#back').hidden=false;
+const table=content.querySelector('#morse-table');
+table.innerHTML=morseAlphabet.map((code,i)=>'<span>'+String.fromCharCode(65+i)+' '+code+'</span>').join('');
+table.hidden=false}};
+journal.onclick = () => {
+ open('<h2>案件簿</h2><p>已取得線索 ' + evidence.size + '／' + data.length + '</p>' +
+  '<p class="paper">每件作品的摩斯碼代表一個英文字母。如需對照表，可翻開電子名片背面。依案件簿的編號從 1 到 ' + data.length + ' 讀下去。這是五個單字，長度依序為 4、2、3、3、5。將它們輸入掛鐘，空格可以省略。</p>' +
+  '<ol class="journal-projects">' + data.map((project, i) =>
+   '<li><button data-case-project="' + i + '">' + project[0] + '</button> ' +
+   (evidence.has(i) ? '<strong class="signal">' + signals[i] + '</strong>' : '尚待調查') + '</li>').join('') + '</ol>');
+ content.querySelectorAll('[data-case-project]').forEach(button => {
+  button.onclick = () => project(Number(button.dataset.caseProject));
+ });
+};
+const finalQuote = '人生近看是悲劇，遠看是戲劇。';
+let clockUnlocked = false;
+function normalizeQuote(line) {
+ return line.replace(/[\p{P}\s]/gu, '');
+}
+function openQuotePuzzle() {
+ open(`<h2>掛鐘裡的字條</h2>
+  <p class="paper">「先寫這句話說的是什麼，再從近處看到遠處。」</p>
+  <p>遠看是戲劇 ／ 人生 ／ 近看是悲劇</p>
+  <form>
+   <label for="quote-answer">把三段文字排成一句話</label>
+   <input id="quote-answer" type="text" required maxlength="60" autocomplete="off">
+   <button>提交答案</button>
+   <p role="status"></p>
+  </form>`);
+ const form = content.querySelector('form');
+ form.onsubmit = event => {
+  event.preventDefault();
+  if (normalizeQuote(form.querySelector('input').value) === normalizeQuote(finalQuote)) {
+   solved = true;
+   ending();
+   return;
+  }
+  form.querySelector('[role=status]').textContent = '再看看字條。先找出主題，再依由近到遠的順序排列。';
+ };
+}
+document.querySelector('#clock').onclick = () => {
+ if (solved) { ending(); return; }
+ if (clockUnlocked) { openQuotePuzzle(); return; }
+ if (!evidence.size) { open('<h2>掛鐘</h2><p>秒針正安靜地往前走。先到作品檔案看看有沒有留下紙條。</p>'); return; }
+ if (evidence.size < data.length) { journal.onclick(); return; }
+ open('<h2>掛鐘</h2><form><label>輸入解讀出的英文口令 <input required maxlength="40" autocomplete="off" autocapitalize="characters" spellcheck="false"></label> <button>打開掛鐘</button><p role="status"></p></form>');
+ const form = content.querySelector('form');
+ form.onsubmit = event => {
+  event.preventDefault();
+  if (evidence.size === data.length && form.querySelector('input').value.replace(/\s/g, '').toUpperCase() === clockPassphrase.replaceAll(' ', '')) {
+   clockUnlocked = true;
+   openQuotePuzzle();
+   return;
+  }
+  form.querySelector('[role=status]').textContent = evidence.size < data.length ? '還有資料待查。請查看案件簿。' : '口令不符。再比對一次燈號。';
+ };
+};
+function ending() {
+ putDownPaper();
+ open(`<h2>結案｜Mr.J 偵探社</h2><blockquote>${finalQuote}<br>──查理・卓別林</blockquote>
+  <div class="paper"><small>偵探先生</small><p>這是我最喜歡的一段話。</p></div>`);
+}
+function maybeHint(){
+ if(panel.open||document.hidden||window.scrollY>=180||!hint.hidden)return;
+ if(elapsed>=45&&!evidence.size&&!hintShown){
+  hintShown=true;paper('說不定……這個網站也是個遊戲。',[['跟你聊聊',greet]]);
+ }else if(pendingRecap&&lastProject!==null){
+  pendingRecap=false;paper('剛才你翻了'+data[lastProject][0]+'。那件作品有一段做法，我還沒說。',[['聽你說',greet]]);
+ }
+}
+setInterval(()=>{if(!document.hidden)elapsed++;maybeHint()},1000);
+panel.querySelector('.close').onclick=()=>panel.close();
+panel.addEventListener('close',()=>{
+ if(activeProject!==null){pendingRecap=true;activeProject=null}
+ maybeHint();
+});
+window.addEventListener('scroll',maybeHint,{passive:true});
+render();
+</script><script src="music/player.js" defer></script></html>
